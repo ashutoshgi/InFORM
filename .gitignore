@@ -1,0 +1,23 @@
+# Weight files and research output (host externally)
+*.pt
+*.pth
+*.ckpt
+*.npy
+*.npz
+*.nc
+*.h5
+*.hdf5
+*.mat
+*.tif
+*.tiff
+*.parquet
+*.csv
+!examples/*.csv
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+.env
+.DS_Store
+
+# Internal historical research programs
+/research_archive/

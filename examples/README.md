@@ -1,0 +1,1 @@
+Inference example: run `python scripts/extract_global_embeddings.py --help`. A synthetic small HDF5-backed NetCDF product can be created for testing; it is not representative of real InSAR measurements. Review `docs/GLOBAL_EMBEDDINGS.md` before production-scale extraction.
