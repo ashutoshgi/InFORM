@@ -1,81 +1,43 @@
-# Global InFORM embeddings, proposed v1 release
+# Global InFORM embeddings
 
-This repository supplies code to *produce* a global embedding dataset; it does not
-contain the global embedding arrays. The current exporter is a release candidate,
-not yet validated across every source. The dataset is derived from measurement
-points within standardized NetCDF products, **not a dense worldwide raster**.
+InFORM embeddings represent InSAR displacement histories for individual measurement points. They are point-based records, not a continuous global raster.
 
-## Recommended formats
+**Dataset availability:** The global embeddings have not yet been uploaded. A dataset catalog and download locations will be linked here once the files are validated and released.
 
-- **GeoParquet** (partition by domain/corpus, product, and temporal window), with
-  `longitude`, `latitude`, point index, valid fraction, start/end dates, model hash,
-  and a fixed-size 128-element float32 `embedding` vector. `--format parquet`
-  makes portable Parquet tables with coordinate columns, but **does not yet add
-  OGC GeoParquet geometry metadata**. It is therefore ordinary spatially indexed
-  Parquet, not fully GeoParquet-compliant; a published dataset should add
-  geometry/CRS metadata and check GIS-reader interoperability.
-- **NPZ** shards for convenient NumPy interoperability, or local QA.
-- **JSON** per-product manifests and collection index with checkpoint checksum.
+## Available code
 
-Use many ~100 MB to 1 GB shards rather than one huge file. Current export shards
-are determined by `--batch-size`, so sizes may be smaller; they can be coalesced
-for distribution after quality control. Never mix different checkpoint epochs in
-one collection without explicit version fields.
-
-## Extraction policy
-
-The model was trained on four-year windows, but a *global* embedding archive can
-be defined in more than one valid way:
-
-1. `annual-four-year` (default) computes a vector for each eligible point in
-   each 4-year window stepped by 365 days. Only full windows are exported.
-   This creates multiple rows per point and can be MUCH larger than the
-   575-million-point source archive.
-2. `full-history` computes one vector per eligible point for the full product
-   history. This changes the temporal input distribution compared with training,
-   so it should be treated as a separate, explicitly validated data product.
-
-Before full-scale production, fix the policy, minimum valid fraction, and
-acquisition sampling based on a representative-data validation study.
-
-## Input specification
-
-HDF5-backed NetCDF containing 1-D `time` with **integer days since
-1970-01-01**, `longitude`, `latitude`, and 2-D `displacement` (either
-`[time, point]` or `[point, time]`). LOS displacement must be in **mm** with
-NaN used for missing observations. The script treats finite observations as
-available; it cannot reconstruct an observation availability mask if missing
-values were stored as numerical zero. Input products with different units,
-fill-value conventions, or calendar encoding must first be converted and
-verified. Avoid treating a coordinate grid as a flattened point index without
-checking the source converter's ordering. Product hierarchy relative to
-`--input-root` is preserved to prevent filename conflicts.
-
-## Example pilot
+The repository includes `scripts/extract_global_embeddings.py`, which generates embeddings from appropriately standardized InSAR NetCDF files and a compatible trained checkpoint.
 
 ```bash
-python -m pip install -r requirements-embeddings.txt
 python scripts/extract_global_embeddings.py \
-  --input-root /data/standardized \
-  --output-root /data/inform_global_pilot \
-  --checkpoint /models/inform_v1.0.pt \
+  --input-root /path/to/standardized_netcdf \
+  --output-root /path/to/embeddings \
+  --checkpoint /path/to/inform_v1.0.pt \
+  --format parquet \
   --window-policy annual-four-year \
-  --format parquet --max-products 1 --batch-size 512 --device cpu
+  --max-products 1 \
+  --batch-size 512
 ```
 
-Results require validation against original saved embeddings before release.
-A model-inference parity test alone does NOT validate global extraction.
+Use `--help` for all options. The default temporal representation uses four-year windows shifted by 365 days. The output can include multiple embedding records for one measurement point. The alternative `--window-policy full-history` produces a different temporal representation and should not be mixed with the four-year product without explicitly recording the policy.
 
-## Hosting and licensing
+## Input requirements
 
-Code on GitHub; checkpoints and small demonstration data on Hugging Face;
-full regional embedding partitions on Source Cooperative or a funded object
-storage bucket, with a DOI-linked catalog and optionally a Hugging Face dataset
-index linking to remote objects. Do not assume a multi-hundred-GB dataset will
-fit free hosting quotas; confirm the provider's current storage and bandwidth
-policies. Audit redistribution rights for every source archive and derivative.
+The current exporter requires HDF5-backed NetCDF files with:
 
-A single 128-D float32 vector for each of 574,936,881 points would occupy
-294,367,683,072 bytes (274.2 GiB) before coordinates, identifiers, or metadata.
-Multiple windows substantially increase volume. Float16 may halve vector
-storage, but MUST be evaluated for downstream numerical distortion before use.
+- `time`: one-dimensional integer days since 1970-01-01, increasing strictly;
+- `longitude` and `latitude`: coordinates for individual measurement points;
+- `displacement`: two-dimensional LOS displacement in **millimetres**, indexed by time and measurement point, in either order;
+- `NaN` for missing measurements, distinct from observed zero displacement.
+
+Verify units, time conventions, geographic coordinates and missing-value encoding before extraction.
+
+## Output format
+
+The exporter writes Parquet or NPZ shards under directories matching the input product hierarchy. Each record contains the point index, longitude, latitude, observation fraction, window start and end dates, source product identifier, and embedding vector (128-D for InFORM, 64-D for InFORM-lite).
+
+The exporter also writes per-product `manifest.json` files with checkpoint identifiers, window settings and shard checksums, plus a collection index.
+
+Parquet output includes longitude/latitude columns but currently does **not** include OGC GeoParquet geometry metadata.
+
+**Validation status:** Inference-architecture parity has been tested, but the exporter and the full global embedding dataset have not yet been validated over all eight InSAR corpora.
