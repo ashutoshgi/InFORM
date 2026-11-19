@@ -1,8 +1,10 @@
-# Data preparation and corpus names
+# InSAR data provenance
 
-The research scripts in `research_archive/data_preparation/` include converters for WabInSAR urban/coastal, MintPy Arabia/Ganzi/Galapagos, COMET-LiCSBAS, Chile test products, and other datasets. They represent different processing stages and source layouts. They are **not** a single universal dataset converter.
+InFORM was developed from InSAR LOS displacement time series derived from multiple independently processed archives. These include WabInSAR urban and coastal products, MintPy products, COMET LiCSAR/LiCSBAS products, and European Ground Motion Service (EGMS) data.
 
-| Training corpus | Manuscript domain |
+Training sources were organized into eight domains:
+
+| Training corpus identifier | Deformation domain |
 |---|---|
 | Urban | Urban |
 | Delta | Coastal |
@@ -13,4 +15,8 @@ The research scripts in `research_archive/data_preparation/` include converters 
 | COMET_AHB | Multi-hazard |
 | EGMS | Continental mixed |
 
-EGMS conversion and any remaining Snow/Alaska production scripts may still be absent from this uploaded archive. Add them from original data provenance before claiming that all eight corpora are fully reproducible from source archives.
+The full eligibility-screened archive includes 574,936,881 measurement-point records. This describes the eligible archive, not the number of unique records sampled in each training epoch.
+
+Source data are subject to their respective attribution, access and redistribution conditions. Original observations and public embedding derivatives will be linked here after the applicable permissions have been verified.
+
+For model inference, users should ensure consistent LOS sign conventions, displacement units, temporal referencing, geographic coordinates and observation-availability flags. See [Global embeddings](GLOBAL_EMBEDDINGS.md) for the current export format.
