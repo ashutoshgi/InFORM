@@ -1,67 +1,64 @@
-# InFORM: InSAR Foundation Model
+# InFORM
 
-**Public GitHub release candidate v0.3. This folder is not a published release.**
+**InSAR Foundation Model for Observation and Risk Monitoring**
 
-InFORM is a time-aware Transformer for InSAR LOS displacement histories.
-The main InFORM model yields 128-D pooled embeddings; InFORM-lite yields 64-D
-embeddings. The model also has acquisition-specific hidden states and a
-reconstruction decoder. See the manuscript for training and scientific scope.
+InFORM is a time-aware Transformer for interferometric synthetic aperture radar (InSAR) line-of-sight displacement time series. The main InFORM model produces 128-dimensional sequence embeddings; InFORM-lite produces 64-dimensional embeddings. The models also reconstruct displacement observations. Details of the training data and scientific evaluation are described in the associated manuscript.
 
-## Start here
+**Status:** Source-code preview. The pretrained model weights and global embedding dataset are not yet publicly hosted. This repository is currently private, and software licensing is not yet finalized.
+
+## Installation
 
 ```bash
 python -m pip install -r requirements.txt
-python -m pytest -q
-python scripts/audit_checkpoint.py /your/models/inform_v1.0.pt
-python scripts/verify_against_original.py --checkpoint /your/models/inform_v1.0.pt
 ```
 
-The validated epoch-25 InFORM checkpoint SHA256 is
-`d3f3185583c5364368e124dc803d8cab3389aeb4e32bcca041f55fc5ae3479a4`.
-No model weights or global data are included in this ZIP.
-
-## Global embedding pilot
+For embedding export in Parquet format:
 
 ```bash
 python -m pip install -r requirements-embeddings.txt
-python scripts/extract_global_embeddings.py \
- --input-root /data/standardized_netcdf \
- --output-root /results/inform_embeddings_pilot \
- --checkpoint /models/inform_v1.0.pt \
- --window-policy annual-four-year --format parquet \
- --max-products 1 --batch-size 512 --device cpu
 ```
 
-For full options run `python scripts/extract_global_embeddings.py --help`.
-The program does not subsample points. A product's original directory hierarchy
-is preserved in output. It generates a manifest with source product name,
-checkpoint hash, time-window parameters and per-shard checksums. The output
-has coordinate columns but does **not** yet have OGC GeoParquet geometry metadata.
-See `docs/GLOBAL_EMBEDDINGS.md` for format, policy, and validation limitations.
+## Check a downloaded checkpoint
 
-## Training
+```bash
+python scripts/audit_checkpoint.py /path/to/inform_v1.0.pt
+```
 
-Original final training and resume scripts are preserved under
-`research_archive/training`. `scripts/run_training.py` wraps the original
-G2A and G2B initial training code with caller-provided corpus, normalization,
-architecture template and output paths. It cannot bootstrap those data and
-checkpoint prerequisites automatically. See `docs/TRAINING.md`.
+The validated final InFORM checkpoint was selected at epoch 25; SHA-256:
+`d3f3185583c5364368e124dc803d8cab3389aeb4e32bcca041f55fc5ae3479a4`.
+
+## Extract embeddings
+
+```bash
+python scripts/extract_global_embeddings.py \
+  --input-root /path/to/standardized_netcdf \
+  --output-root /path/to/output_embeddings \
+  --checkpoint /path/to/inform_v1.0.pt \
+  --window-policy annual-four-year \
+  --format parquet \
+  --max-products 1 \
+  --batch-size 512 \
+  --device cpu
+```
+
+Input products must match the documented time, coordinate, displacement-unit and missing-data conventions. See [Embedding data format](docs/GLOBAL_EMBEDDINGS.md). The exporter writes product-specific Parquet shards and an accompanying manifest. The exported tables have coordinate columns, but are not yet OGC GeoParquet files.
+
+## Downloads
+
+- **Pretrained weights:** Link will be added after the model release.
+- **Global embeddings:** Link and dataset catalog will be added after data validation and publication.
 
 ## Repository structure
 
-- `inform/`: portable PyTorch architecture, timestamp features and normalization.
-- `scripts/`: checkpoint audit, model parity, global embedding export,
-  and portable training launcher.
-- `research_archive/`: selected **historical**, unmodified original scripts.
-  They retain legacy ARC/local paths, and are NOT fully portable APIs.
-- `tests/`: fast architecture, feature, and exporter tests.
-- `docs/`: global embedding policy, data provenance, and release checklist.
+- `inform/` contains the PyTorch model and time-series preprocessing functions.
+- `scripts/` contains checkpoint inspection and embedding export tools.
+- `docs/` describes the required input and output formats and source-data provenance.
+- `tests/` contains automated checks.
 
-## Status
+## Reproducibility
 
-The model parity test previously returned 0.0 maximum differences in model
-reconstruction and embedding on test inputs with the final checkpoint. The v0.3
-global exporter is new and still requires representative-product validation.
-No GitHub repository, public embeddings, or hosted weights are claimed to have
-been published by this ZIP. Dataset and derivative-embedding licenses remain
-pending a source-by-source audit.
+The pretrained implementation has passed a numerical parity check against the original training architecture. The global embedding exporter still requires validation on representative real products. Training source code is being prepared for a separate documented addition; this repository does not currently provide an end-to-end training command.
+
+## Citation and licensing
+
+A citation and explicit software license will be added with the versioned public release. Until then, please contact the authors regarding reuse.
