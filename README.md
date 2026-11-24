@@ -4,7 +4,7 @@
 
 InFORM is a time-aware Transformer for interferometric synthetic aperture radar (InSAR) line-of-sight displacement time series. The main InFORM model produces 128-dimensional sequence embeddings; InFORM-lite produces 64-dimensional embeddings. The models also reconstruct displacement observations. Details of the training data and scientific evaluation are described in the associated manuscript.
 
-**Status:** Source-code preview. The pretrained model weights and global embedding dataset are not yet publicly hosted. This repository is currently private, and software licensing is not yet finalized.
+**Status:** Private pre-release repository. The main InFORM model was checkpointed at epoch 25. A complete global Float16 embedding archive has been generated on Virginia Tech ARC but has not yet been publicly hosted. Scientific validation, data redistribution rights, and software licensing are still being finalized.
 
 ## Installation
 
@@ -41,12 +41,12 @@ python scripts/extract_global_embeddings.py \
   --device cpu
 ```
 
-Input products must match the documented time, coordinate, displacement-unit and missing-data conventions. See [Embedding data format](docs/GLOBAL_EMBEDDINGS.md). The exporter writes product-specific Parquet shards and an accompanying manifest. The exported tables have coordinate columns, but are not yet OGC GeoParquet files.
+This portable Parquet/NPZ exporter is separate from the ARC production exporter, which generated the global Float16 HDF5 archive. Its four-year window behavior and input-unit assumptions are not interchangeable with the ARC pipeline. Input products must match the documented time, coordinate, displacement-unit and missing-data conventions. See [Embedding data format](docs/GLOBAL_EMBEDDINGS.md). The exporter writes product-specific Parquet shards and an accompanying manifest. The exported tables have coordinate columns, but are not yet OGC GeoParquet files.
 
 ## Downloads
 
 - **Pretrained weights:** Link will be added after the model release.
-- **Global embeddings:** Link and dataset catalog will be added after data validation and publication.
+- **Global embeddings:** 574,664,482 point embeddings exported from 1,661 NetCDF products across eight corpora; approximately 99 GB in compressed Float16 HDF5 on ARC. A public distribution link will be added after data validation and rights review.
 
 ## Repository structure
 
@@ -57,7 +57,7 @@ Input products must match the documented time, coordinate, displacement-unit and
 
 ## Reproducibility
 
-The pretrained implementation has passed a numerical parity check against the original training architecture. The global embedding exporter still requires validation on representative real products. Training source code is being prepared for a separate documented addition; this repository does not currently provide an end-to-end training command.
+The pretrained implementation has passed a numerical parity check against the original training architecture. The separate ARC pipeline has completed a whole-corpus extraction, with output-array and product-count audits. The portable Parquet/NPZ exporter has **not** been established as numerically identical to the ARC output. Training source code and a documented command are available under `training/` and `scripts/run_training.py`, but full reproduction of the original training run on independent hardware has not been verified. A per-corpus displacement-unit discrepancy in the original training archive remains under scientific review.
 
 ## Citation and licensing
 
