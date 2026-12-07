@@ -2,63 +2,87 @@
 
 **InSAR Foundation Model for Observation and Risk Monitoring**
 
-InFORM is a time-aware Transformer for interferometric synthetic aperture radar (InSAR) line-of-sight displacement time series. The main InFORM model produces 128-dimensional sequence embeddings; InFORM-lite produces 64-dimensional embeddings. The models also reconstruct displacement observations. Details of the training data and scientific evaluation are described in the associated manuscript.
+InFORM is a Transformer-based model for learning representations from satellite-derived line-of-sight (LOS) displacement time series. It produces a 128-dimensional embedding for each input history and supports displacement reconstruction. The learned representations can be used in downstream analysis of ground deformation.
 
-**Status:** Private pre-release repository. The main InFORM model was checkpointed at epoch 25. A complete global Float16 embedding archive has been generated on Virginia Tech ARC but has not yet been publicly hosted. Scientific validation, data redistribution rights, and software licensing are still being finalized.
+This repository provides the model implementation, preprocessing functions, embedding extraction tools, and tests. The accompanying [InFORM Explorer](https://github.com/ashutoshgi/InFORM_Explorer) provides a graphical interface for exploring the published embeddings and displacement time series.
 
 ## Installation
 
+Python 3.10 or newer is recommended.
+
 ```bash
+git clone https://github.com/ashutoshgi/InFORM.git
+cd InFORM
+python3 -m venv .venv
+source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-For embedding export in Parquet format:
+To export embeddings in Parquet format, also install:
 
 ```bash
 python -m pip install -r requirements-embeddings.txt
 ```
 
-## Check a downloaded checkpoint
+## Model and embeddings
+
+The main InFORM encoder produces 128-dimensional embeddings. The repository also includes InFORM-lite, a smaller 64-dimensional model. Embeddings summarize temporal displacement patterns and can support similarity analysis, regional comparisons, and downstream modeling.
+
+The global InFORM dataset contains **574,664,482 embeddings** extracted from **1,661 InSAR products** across eight data corpora. The production archive stores 128-dimensional vectors in compressed Float16 HDF5 files.
+
+[Global embedding dataset](https://huggingface.co/datasets/ashutoshgi/inform-global-embeddings_v1)
+
+See [Global embeddings](docs/GLOBAL_EMBEDDINGS.md) for the archive structure, data fields, acquisition-window conventions, and dataset counts. See [Data provenance](docs/DATA_PROVENANCE.md) for the contributing source collections and their measurement conventions.
+
+## Using a pretrained model
+
+A pretrained checkpoint is required to extract embeddings from new displacement histories. The release download for the checkpoint will be added when the model weights are published.
+
+Once you have the checkpoint, verify its metadata:
 
 ```bash
 python scripts/audit_checkpoint.py /path/to/inform_v1.0.pt
 ```
 
-The validated final InFORM checkpoint was selected at epoch 25; SHA-256:
-`d3f3185583c5364368e124dc803d8cab3389aeb4e32bcca041f55fc5ae3479a4`.
+The checkpoint used for the global embedding extraction is identified by SHA-256:
 
-## Extract embeddings
+```text
+d3f3185583c5364368e124dc803d8cab3389aeb4e32bcca041f55fc5ae3479a4
+```
+
+## Extracting embeddings
+
+The portable exporter accepts standardized NetCDF files containing acquisition dates, displacement time series, longitude, and latitude. The following command processes one input product and writes a Parquet output.
 
 ```bash
 python scripts/extract_global_embeddings.py \
-  --input-root /path/to/standardized_netcdf \
-  --output-root /path/to/output_embeddings \
+  --input-root /path/to/input_netcdf \
+  --output-root /path/to/embeddings \
   --checkpoint /path/to/inform_v1.0.pt \
-  --window-policy annual-four-year \
+  --window-policy full-history \
   --format parquet \
   --max-products 1 \
-  --batch-size 512 \
   --device cpu
 ```
 
-This portable Parquet/NPZ exporter is separate from the ARC production exporter, which generated the global Float16 HDF5 archive. Its four-year window behavior and input-unit assumptions are not interchangeable with the ARC pipeline. Input products must match the documented time, coordinate, displacement-unit and missing-data conventions. See [Embedding data format](docs/GLOBAL_EMBEDDINGS.md). The exporter writes product-specific Parquet shards and an accompanying manifest. The exported tables have coordinate columns, but are not yet OGC GeoParquet files.
+The portable exporter and the production archive use different temporal-window and output conventions. Their numerical equivalence has not yet been established. Consult [Global embeddings](docs/GLOBAL_EMBEDDINGS.md) before using a newly exported embedding alongside the published global archive.
 
-## Downloads
+## Repository contents
 
-- **Pretrained weights:** Link will be added after the model release.
-- **Global embeddings:** 574,664,482 point embeddings exported from 1,661 NetCDF products across eight corpora; approximately 99 GB in compressed Float16 HDF5 on ARC. A public distribution link will be added after data validation and rights review.
+| Directory | Contents |
+|---|---|
+| `inform/` | Model and time-series preprocessing |
+| `scripts/` | Checkpoint inspection and embedding extraction |
+| `training/` | Training implementation |
+| `docs/` | Data formats, provenance, and input requirements |
+| `tests/` | Automated tests |
 
-## Repository structure
+Run the tests with:
 
-- `inform/` contains the PyTorch model and time-series preprocessing functions.
-- `scripts/` contains checkpoint inspection and embedding export tools.
-- `docs/` describes the required input and output formats and source-data provenance.
-- `tests/` contains automated checks.
+```bash
+python -m pytest -q
+```
 
-## Reproducibility
+## Citation and reuse
 
-The pretrained implementation has passed a numerical parity check against the original training architecture. The separate ARC pipeline has completed a whole-corpus extraction, with output-array and product-count audits. The portable Parquet/NPZ exporter has **not** been established as numerically identical to the ARC output. Training source code and a documented command are available under `training/` and `scripts/run_training.py`, but full reproduction of the original training run on independent hardware has not been verified. A per-corpus displacement-unit discrepancy in the original training archive remains under scientific review.
-
-## Citation and licensing
-
-A citation and explicit software license will be added with the versioned public release. Until then, please contact the authors regarding reuse.
+Publication citation, model-weight download, and software license details will be provided with the versioned release. The original InSAR datasets have source-specific attribution and redistribution conditions. Verify these before redistributing source observations or derived products.
