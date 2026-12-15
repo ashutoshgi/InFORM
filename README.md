@@ -28,7 +28,7 @@ python -m pip install -r requirements-embeddings.txt
 
 The main InFORM encoder produces 128-dimensional embeddings. The repository also includes InFORM-lite, a smaller 64-dimensional model. Embeddings summarize temporal displacement patterns and can support similarity analysis, regional comparisons, and downstream modeling.
 
-The global InFORM dataset contains **574,664,482 embeddings** extracted from **1,661 InSAR products** across eight data corpora. The production archive stores 128-dimensional vectors in compressed Float16 HDF5 files.
+The global InFORM dataset contains **~575 million embeddings** extracted from **1,661 InSAR products** across eight data corpora. The production archive stores 128-dimensional vectors in compressed Float16 HDF5 files.
 
 [Global embedding dataset](https://huggingface.co/datasets/ashutoshgi/inform-global-embeddings_v1)
 
