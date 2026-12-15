@@ -6,7 +6,7 @@ InFORM draws on line-of-sight displacement time series from WabInSAR, MintPy, CO
 |---|---|---|---|
 | Urban | Urban | WabInSAR  | Unit cm |
 | Delta | Coastal | WabInSAR  | Unit cm |
-| Snow | Snow | | Unit (cm) |
+| Snow | Snow | WabInSAR | Unit (cm) |
 | Galapagos | Volcano | MintPy conversion | mm |
 | Ganzi_Yushu | Earthquake | MintPy conversion | mm |
 | Arabia_Yemen_Oman | Arid subsidence | MintPy conversion | mm |
