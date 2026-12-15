@@ -85,4 +85,20 @@ python -m pytest -q
 
 ## Citation and reuse
 
-Publication citation, model-weight download, and software license details will be provided with the versioned release. The original InSAR datasets have source-specific attribution and redistribution conditions. Verify these before redistributing source observations or derived products.
+The InFORM source code is released under the Apache License, Version 2.0. See the LICENSE file for details.
+
+The global InFORM embedding dataset is separately distributed under the Creative Commons Attribution 4.0 International (CC BY 4.0) license, subject to the rights and conditions associated with the original InSAR datasets.
+
+If you use InFORM in your research, please cite:
+
+Tiwari, A., Shirzaei, M., et al. (2026). InFORM: InSAR Foundation Model for Observation and Risk Monitoring.
+
+The arXiv identifier and complete citation will be added following the preprint release.
+
+## Acknowledgements
+
+This work was supported by the U.S. Department of Energy, Office of Science, Basic Energy Sciences, Geosciences Program, under Award No. DE-SC0021956. We acknowledge Advanced Research Computing at Virginia Tech for providing the computational resources used for model development and training.
+
+We gratefully acknowledge the original InSAR data providers, researchers and processing teams, including WabInSAR, MintPy, COMET LiCSAR/LiCSBAS, the European Ground Motion Service (EGMS), the Copernicus programme, NASA OPERA and ForM@Ter FLATSIM.
+
+Detailed information on the pretraining datasets and their provenance is provided in docs/DATA_PROVENANCE.md.
