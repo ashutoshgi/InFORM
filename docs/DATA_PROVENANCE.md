@@ -4,9 +4,9 @@ InFORM draws on line-of-sight displacement time series from WabInSAR, MintPy, CO
 
 | Corpus ID | Domain | Source family | Stored displacement values |
 |---|---|---|---|
-| Urban | Urban | WabInSAR `R_TS_den` | native cm |
-| Delta | Coastal | WabInSAR `R_TS_den` | native cm |
-| Snow | Snow | WabInSAR `R_TS_den` | native cm |
+| Urban | Urban | WabInSAR  | Unit cm |
+| Delta | Coastal | WabInSAR  | Unit cm |
+| Snow | Snow | | Unit (cm) |
 | Galapagos | Volcano | MintPy conversion | mm |
 | Ganzi_Yushu | Earthquake | MintPy conversion | mm |
 | Arabia_Yemen_Oman | Arid subsidence | MintPy conversion | mm |
